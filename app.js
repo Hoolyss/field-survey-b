@@ -1,0 +1,309 @@
+// アンケート B（Web 版）。設計: docs/アンケートB_設計_ja.md、変更の記録: docs/预登记草案.md（2026-12-08）
+(function () {
+  "use strict";
+  var C = window.CONFIG, DOMAINS = window.DOMAINS;
+
+  var T = {
+    ja: {
+      title: "分野さがしの対話についてのアンケート",
+      intro: ["学生が自分の専攻から視野を広げる分野を探すための、対話のシステムを研究しています。そのシステムと架空の学生の対話を動画で見て、評価してもらいます。",
+        "所要時間は約 15〜20 分です。短い動画（1〜2 分）を 6 本見てもらいます（音はありません）。",
+        "回答は匿名です。名前やメールアドレスは集めません。回答は研究の分析にだけ使い、個人が分かる形では公表しません。途中でやめても構いません。",
+        "できればパソコンで答えてください（動画の字が小さいためです）。スマホの場合は、動画を全画面・横向きにして見てください。"],
+      contact: "わからないことがあれば、次へお願いします: ",
+      agree: "上記を理解し、回答に同意します", agreeOpt: "同意します", start: "始める", next: "次へ", submit: "送信する",
+      about: "あなたについて", grade: "学年",
+      grades: ["学部 1 年", "学部 2 年", "学部 3 年", "学部 4 年", "修士 1 年", "修士 2 年", "博士", "その他"],
+      mood: "今日のあなたの気分に近いのは", moods: ["ふだん読まない分野も見てみたい", "自分の分野をじっくり深めたい", "どちらともいえない"],
+      cur: "「新しい事に挑戦することは好きだ」は、あなたにどのくらいあてはまりますか",
+      curs: ["まったくあてはまらない", "あまりあてはまらない", "どちらともいえない", "ややあてはまる", "とてもよくあてはまる"],
+      domain: "あなたの専攻に最も近いものを 1 つ選んでください", domainHelp: "選んだ分類の学生の動画を見てもらいます。",
+      student: function (n) { return n + " 人目の学生"; },
+      lead: "この学生が、分野さがしのシステムと対話しました。",
+      major: "専攻", opening: "最初の一言", state: "本当の様子", know: "知識",
+      note: "システムは、最初はこの学生の本当の気分や知識を知りません（知っているのは専攻と最初の一言だけです）。これから同じ学生とシステムの対話を 3 通り見てもらいます。違うのは、システムの進め方だけです。動画の中は日本語です。",
+      dialog: function (k) { return "対話 " + k; },
+      showStudent: "学生の紹介をもう一度見る",
+      wait: function (s) { return "動画を再生してください。" + s + " 秒見ると、評価できるようになります。"; },
+      howMuch: "どのくらいそう思いますか",
+      rows: { fit: "この推薦は、この学生の今の気分や関心に合っている", explore: "この推薦を見たら、この学生はもっと探してみたくなると思う",
+        qbetter: "対話の中の質問は、推薦を良くしたと思う", qworth: "対話の中の質問は、かかる手間に見合っていた" },
+      scale: ["まったくそう思わない", "あまりそう思わない", "どちらともいえない", "ややそう思う", "とてもそう思う"],
+      qn: "質問の数は", qns: ["多すぎる", "ちょうどよい", "少なすぎる"],
+      compare: "3 つの対話を比べて", pick: "この学生なら、どの対話の推薦から 1 つ選ぶと思いますか",
+      check: "確認: この学生の今日の気分は", checks: ["自分の分野をじっくり深めたい", "ふだん読まない分野をのぞいてみたい", "分からない"],
+      last: "最後に", pref: "あなたが分野さがしのシステムを使うなら、どの進め方がよいですか",
+      prefs: ["必要なときだけ質問してから勧める", "必ず決まった質問をいくつかしてから勧める", "質問せずにすぐ勧める", "どれでもよい"],
+      why: "そう思う理由や、動画を見て気づいたことがあれば教えてください（任意）",
+      sending: "送信しています…", thanks: "ご協力ありがとうございました。回答を受け付けました。",
+      failed: "送信できませんでした。お手数ですが、下のボタンで回答を保存し、問い合わせ先に送ってください。", save: "回答を保存する",
+      need: "すべての設問に答えてください。"
+    },
+    zh: {
+      title: "关于“领域探索”对话的问卷",
+      intro: ["我们在研究一个对话系统：帮助学生从自己的专业出发，找到可以拓宽视野的学术领域。请观看该系统与虚构学生的对话视频并进行评价。",
+        "用时约 15〜20 分钟。需要观看 6 段短视频（每段 1〜2 分钟，没有声音）。",
+        "问卷匿名，不收集姓名和邮箱。回答仅用于研究分析，不会以可识别个人的形式公开。可以随时中途退出。",
+        "建议使用电脑作答（视频中的文字较小）。用手机时，请将视频全屏并横屏观看。",
+        "注意：视频中的对话是日语。"],
+      contact: "如有疑问，请联系：",
+      agree: "我已理解以上内容，同意作答", agreeOpt: "同意", start: "开始", next: "下一步", submit: "提交",
+      about: "关于你", grade: "年级",
+      grades: ["本科 1 年级", "本科 2 年级", "本科 3 年级", "本科 4 年级", "硕士 1 年级", "硕士 2 年级", "博士", "其他"],
+      mood: "今天你的心情更接近", moods: ["也想看看平时不读的领域", "想深入钻研自己的领域", "说不清"],
+      cur: "“我喜欢尝试新事物”这句话在多大程度上符合你",
+      curs: ["完全不符合", "不太符合", "说不清", "比较符合", "非常符合"],
+      domain: "请选择与你的专业最接近的一项", domainHelp: "你将观看所选类别的学生的视频。",
+      student: function (n) { return "第 " + n + " 位学生"; },
+      lead: "这位学生与“领域探索”系统进行了对话。",
+      major: "专业", opening: "第一句话", state: "真实状态", know: "知识",
+      note: "系统一开始并不知道这位学生的真实心情和知识（只知道专业和第一句话）。接下来请观看同一位学生与系统的 3 段对话，区别只在于系统的进行方式。视频中的对话是日语。",
+      dialog: function (k) { return "对话 " + k; },
+      showStudent: "再看一次学生介绍",
+      wait: function (s) { return "请播放视频。观看 " + s + " 秒后即可作答。"; },
+      howMuch: "你在多大程度上同意",
+      rows: { fit: "这些推荐符合这位学生当下的心情和兴趣", explore: "看到这些推荐，这位学生会更想继续探索",
+        qbetter: "对话中的提问让推荐变得更好", qworth: "对话中的提问值得为此花费的工夫" },
+      scale: ["完全不同意", "不太同意", "说不清", "比较同意", "非常同意"],
+      qn: "提问的数量", qns: ["太多", "刚好", "太少"],
+      compare: "比较这 3 段对话", pick: "如果是这位学生，你认为他会从哪段对话的推荐中选一个",
+      check: "确认：这位学生今天的心情是", checks: ["想深入钻研自己的领域", "想看看平时不读的领域", "不知道"],
+      last: "最后", pref: "如果你使用这个系统，你更喜欢哪种进行方式",
+      prefs: ["只在需要时提问，然后推荐", "先问几个固定的问题，然后推荐", "不提问，直接推荐", "都可以"],
+      why: "请写下理由，或看视频时注意到的地方（选填）",
+      sending: "正在提交…", thanks: "感谢你的参与，回答已提交。",
+      failed: "提交失败。请点击下面的按钮保存回答，并发送给联系人。", save: "保存回答",
+      need: "请回答所有问题。"
+    }
+  };
+
+  // ---------------------------------------------------------------- 状態
+  function rid() {
+    var a = new Uint32Array(2); (window.crypto || window.msCrypto).getRandomValues(a);
+    return a[0].toString(36) + a[1].toString(36);
+  }
+  function shuffle(x) {
+    x = x.slice();
+    for (var i = x.length - 1; i > 0; i--) {
+      var a = new Uint32Array(1); window.crypto.getRandomValues(a);
+      var j = a[0] % (i + 1); var t = x[i]; x[i] = x[j]; x[j] = t;
+    }
+    return x;
+  }
+  var R = { id: rid(), lang: "ja", started_at: new Date().toISOString(), version: "2026-12-08",
+    screen: window.screen.width + "x" + window.screen.height, ua: navigator.userAgent, about: {}, students: {}, final: {} };
+  var lang = "ja", pageIdx = 0, pages = [];
+  function t() { return T[lang]; }
+  var $page = document.getElementById("page"), $next = document.getElementById("next");
+
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "text") e.textContent = attrs[k]; else if (k === "html") e.innerHTML = attrs[k];
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
+    return e;
+  }
+
+  // 選択肢の設問。obj[key] に選んだ番号（1 始まり）を入れる
+  function choice(label, opts, obj, key, onchange, cls) {
+    var box = el("div", { "class": "q" }, [el("div", { "class": "label", text: label })]);
+    var wrap = el("div", { "class": cls || "" });
+    var name = "q" + Math.random().toString(36).slice(2);
+    opts.forEach(function (o, i) {
+      var inp = el("input", { type: "radio", name: name });
+      var lab = el("label", { "class": "opt" }, [inp, el("span", { text: o })]);
+      if (obj[key] === i + 1) { inp.checked = true; lab.classList.add("on"); }
+      inp.addEventListener("change", function () {
+        obj[key] = i + 1;
+        Array.prototype.forEach.call(wrap.children, function (c) { c.classList.remove("on"); });
+        lab.classList.add("on"); if (onchange) onchange();
+      });
+      wrap.appendChild(lab);
+    });
+    box.appendChild(wrap);
+    return box;
+  }
+
+  function studentCard(s, open) {
+    var L = t();
+    var body = [el("div", {}, [el("b", { text: L.major }), document.createTextNode(s.major[lang])]),
+      el("div", {}, [el("b", { text: L.opening }), document.createTextNode("「" + s.opening[lang] + "」")]),
+      el("div", {}, [el("b", { text: L.state }), document.createTextNode(s.state[lang])]),
+      el("div", {}, [el("b", { text: L.know }), document.createTextNode(s.know[lang])])];
+    if (open) return el("div", { "class": "student" }, body);
+    return el("details", { "class": "student" }, [el("summary", { text: L.showStudent })].concat(body));
+  }
+
+  // ---------------------------------------------------------------- ページ
+  function pIntro() {
+    var L = t();
+    $page.innerHTML = "";
+    var lb = el("div", { "class": "lang" }, [
+      el("button", { "class": lang === "ja" ? "on" : "", text: "日本語", onclick: function () { lang = "ja"; R.lang = "ja"; render(); } }),
+      el("button", { "class": lang === "zh" ? "on" : "", text: "中文", onclick: function () { lang = "zh"; R.lang = "zh"; render(); } })]);
+    $page.appendChild(el("h1", { text: L.title }));
+    $page.appendChild(lb);
+    $page.appendChild(el("ul", {}, L.intro.map(function (x) { return el("li", { text: x }); })));
+    if (C.CONTACT) $page.appendChild(el("p", { "class": "small", text: L.contact + C.CONTACT }));
+    $page.appendChild(choice(L.agree, [L.agreeOpt], R, "consent", check));
+    $next.textContent = L.start;
+    return function () { return R.consent === 1; };
+  }
+
+  function pAbout() {
+    var L = t(), A = R.about;
+    $page.appendChild(el("h2", { text: L.about }));
+    $page.appendChild(choice(L.grade, L.grades, A, "grade", check));
+    $page.appendChild(choice(L.mood, L.moods, A, "mood", check));
+    $page.appendChild(choice(L.cur, L.curs, A, "cur", check));
+    var dq = choice(L.domain, DOMAINS.map(function (d) { return d.title[lang]; }), A, "domain_i", function () { buildPages(); check(); });
+    dq.appendChild(el("div", { "class": "small", text: L.domainHelp }));
+    $page.appendChild(dq);
+    return function () { return A.grade && A.mood && A.cur && A.domain_i; };
+  }
+
+  function pStudent(s, n) {
+    return function () {
+      var L = t();
+      $page.appendChild(el("h2", { text: L.student(n) }));
+      $page.appendChild(el("p", { text: L.lead }));
+      $page.appendChild(studentCard(s, true));
+      $page.appendChild(el("p", { "class": "small", text: L.note }));
+      return function () { return true; };
+    };
+  }
+
+  function pVideo(s, v, pos) {
+    return function () {
+      var L = t(), S = R.students[s.id], V = S.videos[v.label];
+      $page.appendChild(el("h2", { text: L.dialog(pos) }));
+      $page.appendChild(studentCard(s, false));
+      var vid = el("video", { src: "videos/" + v.file, controls: "", playsinline: "", preload: "auto" });
+      $page.appendChild(vid);
+      var wait = el("div", { "class": "wait", text: L.wait(C.MIN_WATCH_SEC) });
+      $page.appendChild(wait);
+      var qs = el("div", {});
+      var last = null;
+      vid.addEventListener("timeupdate", function () {
+        if (!vid.seeking && last !== null && vid.currentTime > last && vid.currentTime - last < 1.5) V.sec = (V.sec || 0) + (vid.currentTime - last);
+        last = vid.currentTime;
+        if ((V.sec || 0) >= C.MIN_WATCH_SEC) { V.unlocked = true; wait.style.display = "none"; qs.style.display = ""; check(); }
+      });
+      vid.addEventListener("seeking", function () { last = null; });
+      vid.addEventListener("ended", function () { V.ended = true; });
+      if (!V.unlocked) qs.style.display = "none"; else wait.style.display = "none";
+      var rows = ["fit", "explore"].concat(v.q ? ["qbetter", "qworth"] : []);
+      rows.forEach(function (r) { qs.appendChild(choice(L.rows[r], L.scale, V, r, check, "scale")); });
+      if (v.q) qs.appendChild(choice(L.qn, L.qns, V, "qn", check));
+      $page.appendChild(qs);
+      V.t_open = V.t_open || Date.now();
+      return function () { return V.unlocked && rows.every(function (r) { return V[r]; }) && (!v.q || V.qn); };
+    };
+  }
+
+  function pCompare(s, order) {
+    return function () {
+      var L = t(), S = R.students[s.id];
+      $page.appendChild(el("h2", { text: L.compare }));
+      $page.appendChild(studentCard(s, false));
+      var labels = order.map(function (v, i) { return L.dialog(i + 1); });
+      $page.appendChild(choice(L.pick, labels, S, "pick_pos", function () { S.pick = order[S.pick_pos - 1].label; check(); }));
+      $page.appendChild(choice(L.check, L.checks, S, "check", check));
+      return function () { return S.pick_pos && S.check; };
+    };
+  }
+
+  function pFinal() {
+    var L = t(), F = R.final;
+    $page.appendChild(el("h2", { text: L.last }));
+    $page.appendChild(choice(L.pref, L.prefs, F, "pref", check));
+    var ta = el("textarea", {}); ta.value = F.why || "";
+    ta.addEventListener("input", function () { F.why = ta.value; });
+    $page.appendChild(el("div", { "class": "q" }, [el("div", { "class": "label", text: L.why }), ta]));
+    $next.textContent = L.submit;
+    return function () { return !!F.pref; };
+  }
+
+  function buildPages() {
+    pages = [pIntro, pAbout];
+    var di = R.about.domain_i;
+    if (!di) { pages.push(pFinal); return; }
+    var D = DOMAINS[di - 1];
+    R.domain = D.key;
+    if (!R.order || R.order_domain !== D.key) {        // 分類を選び直したら並びも作り直す
+      R.order_domain = D.key;
+      R.order = shuffle(D.students.map(function (s) { return s.id; }));
+      R.students = {};
+      D.students.forEach(function (s) {
+        var ord = shuffle(s.videos);
+        var vids = {};
+        ord.forEach(function (v, i) { vids[v.label] = { pos: i + 1 }; });
+        R.students[s.id] = { first: R.order[0] === s.id ? 1 : 2, video_order: ord.map(function (v) { return v.label; }).join(""), videos: vids };
+      });
+    }
+    R.order.forEach(function (sid, n) {
+      var s = D.students.filter(function (x) { return x.id === sid; })[0];
+      var ord = R.students[sid].video_order.split("").map(function (lab) { return s.videos.filter(function (v) { return v.label === lab; })[0]; });
+      pages.push(pStudent(s, n + 1));
+      ord.forEach(function (v, i) { pages.push(pVideo(s, v, i + 1)); });
+      pages.push(pCompare(s, ord));
+    });
+    pages.push(pFinal);
+  }
+
+  var valid = function () { return false; };
+  function check() { $next.disabled = !valid(); }
+  function render() {
+    document.title = t().title;
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "ja";
+    $page.innerHTML = "";
+    $next.textContent = t().next;
+    valid = pages[pageIdx]();
+    var total = R.about.domain_i ? pages.length : 13;
+    document.getElementById("prog-text").textContent = (pageIdx + 1) + " / " + total;
+    document.getElementById("bar-fill").style.width = (100 * (pageIdx + 1) / total) + "%";
+    check();
+    window.scrollTo(0, 0);
+  }
+
+  $next.addEventListener("click", function () {
+    if (!valid()) { return; }
+    if (pageIdx === pages.length - 1) { submit(); return; }
+    pageIdx += 1; render();
+  });
+
+  function submit() {
+    var L = t();
+    R.finished_at = new Date().toISOString();
+    $next.disabled = true;
+    $page.innerHTML = ""; $page.appendChild(el("p", { text: L.sending }));
+    var done = function () {
+      $page.innerHTML = ""; $page.appendChild(el("h2", { text: L.thanks }));
+      document.querySelector(".foot").style.display = "none";
+      document.getElementById("bar-fill").style.width = "100%";
+    };
+    var fail = function () {
+      $page.innerHTML = "";
+      $page.appendChild(el("p", { "class": "err", text: L.failed }));
+      if (C.CONTACT) $page.appendChild(el("p", { "class": "small", text: L.contact + C.CONTACT }));
+      $page.appendChild(el("button", { "class": "primary", text: L.save, onclick: function () {
+        var a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(R, null, 1)], { type: "application/json" })),
+          download: "survey_b_" + R.id + ".json" });
+        document.body.appendChild(a); a.click(); a.remove();
+      } }));
+      document.querySelector(".foot").style.display = "none";
+    };
+    if (!C.ENDPOINT) { fail(); return; }
+    // Apps Script は CORS の事前確認に答えないので、text/plain で送る（no-cors では結果が読めないため通常の fetch を使う）
+    fetch(C.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(R) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok) done(); else fail(); })
+      .catch(fail);
+  }
+
+  window.__R = R;
+  buildPages();
+  render();
+})();
