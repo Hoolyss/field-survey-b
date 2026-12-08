@@ -90,7 +90,7 @@
     }
     return x;
   }
-  var R = { id: rid(), lang: "ja", started_at: new Date().toISOString(), version: "2026-12-08",
+  var R = { id: rid(), lang: "ja", started_at: new Date().toISOString(), version: "2026-12-09a",
     screen: window.screen.width + "x" + window.screen.height, ua: navigator.userAgent, about: {}, students: {}, final: {} };
   var lang = "ja", pageIdx = 0, pages = [];
   function t() { return T[lang]; }
