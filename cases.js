@@ -77,7 +77,7 @@ window.DOMAINS = [
      {
       "file": "nat_low_Z.mp4",
       "label": "Z",
-      "q": true
+      "q": false
      }
     ]
    }
@@ -155,7 +155,7 @@ window.DOMAINS = [
      {
       "file": "hum_low_Y.mp4",
       "label": "Y",
-      "q": true
+      "q": false
      },
      {
       "file": "hum_low_Z.mp4",
@@ -233,7 +233,7 @@ window.DOMAINS = [
      {
       "file": "soc_low_X.mp4",
       "label": "X",
-      "q": true
+      "q": false
      },
      {
       "file": "soc_low_Y.mp4",
@@ -321,7 +321,7 @@ window.DOMAINS = [
      {
       "file": "info_low_Y.mp4",
       "label": "Y",
-      "q": true
+      "q": false
      },
      {
       "file": "info_low_Z.mp4",
@@ -399,7 +399,7 @@ window.DOMAINS = [
      {
       "file": "art_low_X.mp4",
       "label": "X",
-      "q": true
+      "q": false
      },
      {
       "file": "art_low_Y.mp4",
