@@ -6,7 +6,7 @@
   var T = {
     ja: {
       title: "分野さがしの対話についてのアンケート",
-      intro: ["学生が自分の専攻から視野を広げる分野を探すための、対話のシステムを研究しています。そのシステムと架空の学生の対話を動画で見て、評価してもらいます。",
+      intro: ["学生が自分の専攻から視野を広げる分野を探すための、対話のシステムを研究しています。あなたには架空の学生になったつもりで、その学生とシステムの対話を動画で見て、評価してもらいます。",
         "所要時間は約 15〜20 分です。短い動画（1〜2 分）を 6 本見てもらいます（音はありません）。",
         "回答は匿名です。名前やメールアドレスは集めません。回答は研究の分析にだけ使い、個人が分かる形では公表しません。途中でやめても構いません。",
         "できればパソコンで答えてください（動画の字が小さいためです）。スマホの場合は、動画を全画面・横向きにして見てください。"],
@@ -18,20 +18,27 @@
       cur: "「新しい事に挑戦することは好きだ」は、あなたにどのくらいあてはまりますか",
       curs: ["まったくあてはまらない", "あまりあてはまらない", "どちらともいえない", "ややあてはまる", "とてもよくあてはまる"],
       domain: "あなたの専攻に最も近いものを 1 つ選んでください", domainHelp: "選んだ分類の学生の動画を見てもらいます。",
-      student: function (n) { return n + " 人目の学生"; },
-      lead: "この学生が、分野さがしのシステムと対話しました。",
-      major: "専攻", opening: "最初の一言", state: "本当の様子", know: "知識",
-      note: "システムは、最初はこの学生の本当の気分や知識を知りません（知っているのは専攻と最初の一言だけです）。これから同じ学生とシステムの対話を 3 通り見てもらいます。違うのは、システムの進め方だけです。動画の中は日本語です。",
+      student: function (n) { return n + " 人目の学生：あなたがこの学生だとして見てください"; },
+      lead: "これから、あなたは次の学生になったつもりで動画を見てください。",
+      major: "あなたの専攻", opening: "あなたが最初に言ったこと", state: "今日のあなた", know: "あなたの知識",
+      note: "システムは、最初はあなたの本当の気分や知識を知りません（知っているのは専攻と最初の一言だけです）。",
+      howTo: ["動画は、あなた（この学生）と分野さがしのシステムの対話です。",
+        "システムがいくつか質問し、あなた役の学生が答えます（答えは上の設定に合わせて決めてあります）。質問のない対話もあります。",
+        "最後に、システムが分野を 3 つ勧めます。その 3 つと途中の質問を見て、あなたならどう感じるかで答えてください。",
+        "3 本の動画は同じ学生です。違うのは、システムの進め方だけです。"],
+      howToTitle: "動画の見方",
+      mood: { high: "今日は自分の分野をじっくり深めたい", low: "今日はふだん読まない分野をのぞいてみたい" },
+      remind: function (major, mood) { return "あなた：" + major + "の学生 ／ " + mood; },
       dialog: function (k) { return "対話 " + k; },
-      showStudent: "学生の紹介をもう一度見る",
+      showStudent: "あなたの設定をもう一度見る",
       wait: function (s) { return "動画を再生してください。" + s + " 秒見ると、評価できるようになります。"; },
       howMuch: "どのくらいそう思いますか",
-      rows: { fit: "この推薦は、この学生の今の気分や関心に合っている", explore: "この推薦を見たら、この学生はもっと探してみたくなると思う",
+      rows: { fit: "この推薦は、今のあなたの気分や関心に合っている", explore: "この推薦を見たら、もっと探してみたくなる",
         qbetter: "対話の中の質問は、推薦を良くしたと思う", qworth: "対話の中の質問は、かかる手間に見合っていた" },
       scale: ["まったくそう思わない", "あまりそう思わない", "どちらともいえない", "ややそう思う", "とてもそう思う"],
       qn: "質問の数は", qns: ["多すぎる", "ちょうどよい", "少なすぎる"],
-      compare: "3 つの対話を比べて", pick: "この学生なら、どの対話の推薦から 1 つ選ぶと思いますか",
-      check: "確認: この学生の今日の気分は", checks: ["自分の分野をじっくり深めたい", "ふだん読まない分野をのぞいてみたい", "分からない"],
+      compare: "3 つの対話を比べて", pick: "あなたなら、どの対話の推薦から 1 つ選びますか",
+      check: "確認: 今日のあなた（この学生）の気分は", checks: ["自分の分野をじっくり深めたい", "ふだん読まない分野をのぞいてみたい", "分からない"],
       last: "最後に", pref: "あなたが分野さがしのシステムを使うなら、どの進め方がよいですか",
       prefs: ["必要なときだけ質問してから勧める", "必ず決まった質問をいくつかしてから勧める", "質問せずにすぐ勧める", "どれでもよい"],
       why: "そう思う理由や、動画を見て気づいたことがあれば教えてください（任意）",
@@ -41,7 +48,7 @@
     },
     zh: {
       title: "关于“领域探索”对话的问卷",
-      intro: ["我们在研究一个对话系统：帮助学生从自己的专业出发，找到可以拓宽视野的学术领域。请观看该系统与虚构学生的对话视频并进行评价。",
+      intro: ["我们在研究一个对话系统：帮助学生从自己的专业出发，找到可以拓宽视野的学术领域。请把自己当作一位虚构的学生，观看这位学生与系统的对话视频并进行评价。",
         "用时约 15〜20 分钟。需要观看 6 段短视频（每段 1〜2 分钟，没有声音）。",
         "问卷匿名，不收集姓名和邮箱。回答仅用于研究分析，不会以可识别个人的形式公开。可以随时中途退出。",
         "建议使用电脑作答（视频中的文字较小）。用手机时，请将视频全屏并横屏观看。",
@@ -54,20 +61,27 @@
       cur: "“我喜欢尝试新事物”这句话在多大程度上符合你",
       curs: ["完全不符合", "不太符合", "说不清", "比较符合", "非常符合"],
       domain: "请选择与你的专业最接近的一项", domainHelp: "你将观看所选类别的学生的视频。",
-      student: function (n) { return "第 " + n + " 位学生"; },
-      lead: "这位学生与“领域探索”系统进行了对话。",
-      major: "专业", opening: "第一句话", state: "真实状态", know: "知识",
-      note: "系统一开始并不知道这位学生的真实心情和知识（只知道专业和第一句话）。接下来请观看同一位学生与系统的 3 段对话，区别只在于系统的进行方式。视频中的对话已翻译成中文。",
+      student: function (n) { return "第 " + n + " 位学生：请把自己当作这位学生来观看"; },
+      lead: "接下来，请把自己当作下面这位学生来看视频。",
+      major: "你的专业", opening: "你最开始说的话", state: "今天的你", know: "你的知识",
+      note: "系统一开始并不知道你真实的心情和知识（只知道专业和第一句话）。",
+      howTo: ["视频是你（这位学生）和“领域探索”系统的对话。",
+        "系统会问几个问题，由扮演你的学生来回答（回答已按上面的设定事先定好）。有的对话没有提问。",
+        "最后系统会推荐 3 个领域。请看这 3 个推荐和中间的提问，按“如果是你会怎么感觉”来作答。",
+        "3 段视频是同一位学生，区别只在于系统的进行方式。视频中的对话已翻译成中文。"],
+      howToTitle: "怎么看视频",
+      mood: { high: "今天想深入钻研自己的领域", low: "今天想看看平时不读的领域" },
+      remind: function (major, mood) { return "你：" + major + "的学生 ／ " + mood; },
       dialog: function (k) { return "对话 " + k; },
-      showStudent: "再看一次学生介绍",
+      showStudent: "再看一次你的设定",
       wait: function (s) { return "请播放视频。观看 " + s + " 秒后即可作答。"; },
       howMuch: "你在多大程度上同意",
-      rows: { fit: "这些推荐符合这位学生当下的心情和兴趣", explore: "看到这些推荐，这位学生会更想继续探索",
+      rows: { fit: "这些推荐符合你现在的心情和兴趣", explore: "看到这些推荐，你会更想继续探索",
         qbetter: "对话中的提问让推荐变得更好", qworth: "对话中的提问值得为此花费的工夫" },
       scale: ["完全不同意", "不太同意", "说不清", "比较同意", "非常同意"],
       qn: "提问的数量", qns: ["太多", "刚好", "太少"],
-      compare: "比较这 3 段对话", pick: "如果是这位学生，你认为他会从哪段对话的推荐中选一个",
-      check: "确认：这位学生今天的心情是", checks: ["想深入钻研自己的领域", "想看看平时不读的领域", "不知道"],
+      compare: "比较这 3 段对话", pick: "如果是你，你会从哪段对话的推荐中选一个",
+      check: "确认：今天的你（这位学生）的心情是", checks: ["想深入钻研自己的领域", "想看看平时不读的领域", "不知道"],
       last: "最后", pref: "如果你使用这个系统，你更喜欢哪种进行方式",
       prefs: ["只在需要时提问，然后推荐", "先问几个固定的问题，然后推荐", "不提问，直接推荐", "都可以"],
       why: "请写下理由，或看视频时注意到的地方（选填）",
@@ -90,7 +104,7 @@
     }
     return x;
   }
-  var R = { id: rid(), lang: "ja", started_at: new Date().toISOString(), version: "2026-12-09a",
+  var R = { id: rid(), lang: "ja", started_at: new Date().toISOString(), version: "2026-12-09b",
     screen: window.screen.width + "x" + window.screen.height, ua: navigator.userAgent, about: {}, students: {}, final: {}, back_count: 0 };
   var lang = "ja", pageIdx = 0, pages = [];
   function t() { return T[lang]; }
@@ -171,6 +185,8 @@
       $page.appendChild(el("p", { text: L.lead }));
       $page.appendChild(studentCard(s, true));
       $page.appendChild(el("p", { "class": "small", text: L.note }));
+      $page.appendChild(el("div", { "class": "howto" }, [el("div", { "class": "howto-t", text: L.howToTitle }),
+        el("ol", {}, L.howTo.map(function (x) { return el("li", { text: x }); }))]));
       return function () { return true; };
     };
   }
@@ -179,6 +195,7 @@
     return function () {
       var L = t(), S = R.students[s.id], V = S.videos[v.label];
       $page.appendChild(el("h2", { text: L.dialog(pos) }));
+      $page.appendChild(el("div", { "class": "remind", text: L.remind(s.major[lang], L.mood[s.value]) }));
       $page.appendChild(studentCard(s, false));
       var vid = el("video", { src: (lang === "zh" ? "videos_zh/" : "videos/") + v.file, controls: "", playsinline: "", preload: "auto" });
       $page.appendChild(vid);
@@ -207,6 +224,7 @@
     return function () {
       var L = t(), S = R.students[s.id];
       $page.appendChild(el("h2", { text: L.compare }));
+      $page.appendChild(el("div", { "class": "remind", text: L.remind(s.major[lang], L.mood[s.value]) }));
       $page.appendChild(studentCard(s, false));
       var labels = order.map(function (v, i) { return L.dialog(i + 1); });
       $page.appendChild(choice(L.pick, labels, S, "pick_pos", function () { S.pick = order[S.pick_pos - 1].label; check(); }));
