@@ -11,7 +11,7 @@
         "回答は匿名です。名前やメールアドレスは集めません。回答は研究の分析にだけ使い、個人が分かる形では公表しません。途中でやめても構いません。",
         "できればパソコンで答えてください（動画の字が小さいためです）。スマホの場合は、動画を全画面・横向きにして見てください。"],
       contact: "わからないことがあれば、次へお願いします: ",
-      agree: "上記を理解し、回答に同意します", agreeOpt: "同意します", start: "始める", next: "次へ", submit: "送信する",
+      agree: "上記を理解し、回答に同意します", agreeOpt: "同意します", start: "始める", next: "次へ", submit: "送信する", back: "戻る",
       about: "あなたについて", grade: "学年",
       grades: ["学部 1 年", "学部 2 年", "学部 3 年", "学部 4 年", "修士 1 年", "修士 2 年", "博士", "その他"],
       mood: "今日のあなたの気分に近いのは", moods: ["ふだん読まない分野も見てみたい", "自分の分野をじっくり深めたい", "どちらともいえない"],
@@ -47,7 +47,7 @@
         "建议使用电脑作答（视频中的文字较小）。用手机时，请将视频全屏并横屏观看。",
         "视频中的对话已翻译成中文（系统原本为日语）。"],
       contact: "如有疑问，请联系：",
-      agree: "我已理解以上内容，同意作答", agreeOpt: "同意", start: "开始", next: "下一步", submit: "提交",
+      agree: "我已理解以上内容，同意作答", agreeOpt: "同意", start: "开始", next: "下一步", submit: "提交", back: "返回",
       about: "关于你", grade: "年级",
       grades: ["本科 1 年级", "本科 2 年级", "本科 3 年级", "本科 4 年级", "研究生 1 年级", "研究生 2 年级", "研究生 3 年级", "博士", "其他"],
       mood: "今天你的心情更接近", moods: ["也想看看平时不读的领域", "想深入钻研自己的领域", "说不清"],
@@ -91,10 +91,10 @@
     return x;
   }
   var R = { id: rid(), lang: "ja", started_at: new Date().toISOString(), version: "2026-12-09a",
-    screen: window.screen.width + "x" + window.screen.height, ua: navigator.userAgent, about: {}, students: {}, final: {} };
+    screen: window.screen.width + "x" + window.screen.height, ua: navigator.userAgent, about: {}, students: {}, final: {}, back_count: 0 };
   var lang = "ja", pageIdx = 0, pages = [];
   function t() { return T[lang]; }
-  var $page = document.getElementById("page"), $next = document.getElementById("next");
+  var $page = document.getElementById("page"), $next = document.getElementById("next"), $back = document.getElementById("back");
 
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
@@ -264,9 +264,18 @@
     var total = R.about.domain_i ? pages.length : 13;
     document.getElementById("prog-text").textContent = (pageIdx + 1) + " / " + total;
     document.getElementById("bar-fill").style.width = (100 * (pageIdx + 1) / total) + "%";
+    $back.textContent = t().back;
+    $back.style.display = pageIdx > 0 ? "" : "none";
     check();
     window.scrollTo(0, 0);
   }
+
+  // 前のページに戻る（答えは残る。2026-12-09）
+  $back.addEventListener("click", function () {
+    if (pageIdx === 0) return;
+    R.back_count += 1;
+    pageIdx -= 1; render();
+  });
 
   $next.addEventListener("click", function () {
     if (!valid()) { return; }
@@ -278,6 +287,7 @@
     var L = t();
     R.finished_at = new Date().toISOString();
     $next.disabled = true;
+    $back.style.display = "none";
     $page.innerHTML = ""; $page.appendChild(el("p", { text: L.sending }));
     var done = function () {
       $page.innerHTML = ""; $page.appendChild(el("h2", { text: L.thanks }));

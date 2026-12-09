@@ -91,3 +91,10 @@ button.primary:disabled { opacity: .38; box-shadow: none; cursor: not-allowed; }
   .scale { grid-template-columns: 1fr; }
   .scale .opt { flex-direction: row; justify-content: flex-start; text-align: left; font-size: .9rem; padding: 11px 14px; }
 }
+
+/* 戻るボタン（2026-12-09） */
+.foot { display: flex; gap: 10px; }
+.foot button.primary { flex: 1; }
+button.ghost { flex: none; padding: 14px 22px; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 700;
+  background: var(--green-mist); color: var(--green); border: 1.5px solid var(--rule); transition: background .15s, border-color .15s; }
+button.ghost:hover { background: var(--green-soft); border-color: var(--green-2); }
