@@ -45,7 +45,7 @@
         "用时约 15〜20 分钟。需要观看 6 段短视频（每段 1〜2 分钟，没有声音）。",
         "问卷匿名，不收集姓名和邮箱。回答仅用于研究分析，不会以可识别个人的形式公开。可以随时中途退出。",
         "建议使用电脑作答（视频中的文字较小）。用手机时，请将视频全屏并横屏观看。",
-        "注意：视频中的对话是日语。"],
+        "视频中的对话已翻译成中文（系统原本为日语）。"],
       contact: "如有疑问，请联系：",
       agree: "我已理解以上内容，同意作答", agreeOpt: "同意", start: "开始", next: "下一步", submit: "提交",
       about: "关于你", grade: "年级",
@@ -57,7 +57,7 @@
       student: function (n) { return "第 " + n + " 位学生"; },
       lead: "这位学生与“领域探索”系统进行了对话。",
       major: "专业", opening: "第一句话", state: "真实状态", know: "知识",
-      note: "系统一开始并不知道这位学生的真实心情和知识（只知道专业和第一句话）。接下来请观看同一位学生与系统的 3 段对话，区别只在于系统的进行方式。视频中的对话是日语。",
+      note: "系统一开始并不知道这位学生的真实心情和知识（只知道专业和第一句话）。接下来请观看同一位学生与系统的 3 段对话，区别只在于系统的进行方式。视频中的对话已翻译成中文。",
       dialog: function (k) { return "对话 " + k; },
       showStudent: "再看一次学生介绍",
       wait: function (s) { return "请播放视频。观看 " + s + " 秒后即可作答。"; },
@@ -180,7 +180,7 @@
       var L = t(), S = R.students[s.id], V = S.videos[v.label];
       $page.appendChild(el("h2", { text: L.dialog(pos) }));
       $page.appendChild(studentCard(s, false));
-      var vid = el("video", { src: "videos/" + v.file, controls: "", playsinline: "", preload: "auto" });
+      var vid = el("video", { src: (lang === "zh" ? "videos_zh/" : "videos/") + v.file, controls: "", playsinline: "", preload: "auto" });
       $page.appendChild(vid);
       var wait = el("div", { "class": "wait", text: L.wait(C.MIN_WATCH_SEC) });
       $page.appendChild(wait);
