@@ -49,7 +49,7 @@
       contact: "如有疑问，请联系：",
       agree: "我已理解以上内容，同意作答", agreeOpt: "同意", start: "开始", next: "下一步", submit: "提交",
       about: "关于你", grade: "年级",
-      grades: ["本科 1 年级", "本科 2 年级", "本科 3 年级", "本科 4 年级", "硕士 1 年级", "硕士 2 年级", "博士", "其他"],
+      grades: ["本科 1 年级", "本科 2 年级", "本科 3 年级", "本科 4 年级", "研究生 1 年级", "研究生 2 年级", "研究生 3 年级", "博士", "其他"],
       mood: "今天你的心情更接近", moods: ["也想看看平时不读的领域", "想深入钻研自己的领域", "说不清"],
       cur: "“我喜欢尝试新事物”这句话在多大程度上符合你",
       curs: ["完全不符合", "不太符合", "说不清", "比较符合", "非常符合"],
@@ -155,7 +155,7 @@
   function pAbout() {
     var L = t(), A = R.about;
     $page.appendChild(el("h2", { text: L.about }));
-    $page.appendChild(choice(L.grade, L.grades, A, "grade", check));
+    $page.appendChild(choice(L.grade, L.grades, A, "grade", function () { A.grade_label = L.grades[A.grade - 1]; check(); }));
     $page.appendChild(choice(L.mood, L.moods, A, "mood", check));
     $page.appendChild(choice(L.cur, L.curs, A, "cur", check));
     var dq = choice(L.domain, DOMAINS.map(function (d) { return d.title[lang]; }), A, "domain_i", function () { buildPages(); check(); });
