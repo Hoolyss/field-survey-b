@@ -43,7 +43,7 @@
       prefs: ["必要なときだけ質問してから勧める", "必ず決まった質問をいくつかしてから勧める", "質問せずにすぐ勧める", "どれでもよい"],
       why: "そう思う理由や、動画を見て気づいたことがあれば教えてください（任意）",
       sending: "送信しています…", thanks: "ご協力ありがとうございました。回答を受け付けました。",
-      failed: "送信できませんでした。お手数ですが、下のボタンで回答を保存し、問い合わせ先に送ってください。", save: "回答を保存する",
+      failed: "送信できませんでした（通信の状態によっては送れないことがあります）。お手数ですが、下の「回答をコピー」を押して、LINE やメールで問い合わせ先に貼り付けて送ってください。", save: "ファイルで保存（パソコン向け）", copy: "回答をコピー", copied: "コピーしました。問い合わせ先に貼り付けて送ってください。", retry: "もう一度送る", manual: "コピーできないときは、下の枠の文字を長押しして全部選び、コピーしてください。",
       need: "すべての設問に答えてください。"
     },
     zh: {
@@ -86,7 +86,7 @@
       prefs: ["只在需要时提问，然后推荐", "先问几个固定的问题，然后推荐", "不提问，直接推荐", "都可以"],
       why: "请写下理由，或看视频时注意到的地方（选填）",
       sending: "正在提交…", thanks: "感谢你的参与，回答已提交。",
-      failed: "提交失败。请点击下面的按钮保存回答，并发送给联系人。", save: "保存回答",
+      failed: "提交失败（在中国大陆等网络环境下可能无法提交）。请点击下面的「复制回答」，把内容粘贴到微信或邮件里发给联系人。", save: "保存为文件（电脑）", copy: "复制回答", copied: "已复制。请粘贴后发给联系人。", retry: "再提交一次", manual: "如果无法复制，请长按下面框里的文字，全选后复制。",
       need: "请回答所有问题。"
     }
   };
@@ -313,23 +313,59 @@
       document.getElementById("bar-fill").style.width = "100%";
     };
     var fail = function () {
+      try { localStorage.setItem("survey_b_pending", JSON.stringify(R)); } catch (e) {}   // 後で開いたときに送り直す
       $page.innerHTML = "";
       $page.appendChild(el("p", { "class": "err", text: L.failed }));
-      if (C.CONTACT) $page.appendChild(el("p", { "class": "small", text: L.contact + C.CONTACT }));
-      $page.appendChild(el("button", { "class": "primary", text: L.save, onclick: function () {
+      if (C.CONTACT) $page.appendChild(el("p", { text: L.contact + C.CONTACT }));
+      var text = JSON.stringify(R);
+      var ta = el("textarea", { readonly: "", "class": "dump" }); ta.value = text;
+      var msg = el("p", { "class": "small", text: "" });
+      var copyBtn = el("button", { "class": "primary", text: L.copy, onclick: function () {
+        var ok = function () { msg.textContent = L.copied; };
+        var fallback = function () { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+          try { if (document.execCommand("copy")) { ok(); return; } } catch (e) {} msg.textContent = L.manual; };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+      } });
+      $page.appendChild(copyBtn);
+      $page.appendChild(msg);
+      $page.appendChild(el("p", { "class": "small", text: L.manual }));
+      $page.appendChild(ta);
+      var row = el("div", { "class": "row" });
+      row.appendChild(el("button", { "class": "ghost", text: L.retry, onclick: function () { submit(); } }));
+      row.appendChild(el("button", { "class": "ghost", text: L.save, onclick: function () {
         var a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(R, null, 1)], { type: "application/json" })),
           download: "survey_b_" + R.id + ".json" });
         document.body.appendChild(a); a.click(); a.remove();
       } }));
+      $page.appendChild(row);
       document.querySelector(".foot").style.display = "none";
     };
     if (!C.ENDPOINT) { fail(); return; }
-    // Apps Script は CORS の事前確認に答えないので、text/plain で送る（no-cors では結果が読めないため通常の fetch を使う）
-    fetch(C.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(R) })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { if (j && j.ok) done(); else fail(); })
-      .catch(fail);
+    send(R).then(function (ok) {
+      if (ok) { try { localStorage.removeItem("survey_b_pending"); } catch (e) {} done(); } else fail();
+    });
   }
+
+  // 送信（20 秒で打ち切り、1 回だけ自動で再試行。Apps Script は CORS の事前確認に答えないので text/plain で送る）
+  function send(obj) {
+    var once = function () {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+      return fetch(C.ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(obj), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { clearTimeout(timer); return !!(j && j.ok); })
+        .catch(function () { clearTimeout(timer); return false; });
+    };
+    return once().then(function (ok) { return ok ? true : once(); });
+  }
+
+  // 前に送れなかった回答が残っていれば、開いたときに黙って送り直す（成功したら消す）
+  (function resend() {
+    try {
+      var p = localStorage.getItem("survey_b_pending");
+      if (p && C.ENDPOINT) send(JSON.parse(p)).then(function (ok) { if (ok) localStorage.removeItem("survey_b_pending"); });
+    } catch (e) {}
+  })();
 
   window.__R = R;
   buildPages();
