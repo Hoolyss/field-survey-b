@@ -27,7 +27,7 @@
         "最後に、システムが分野を 3 つ勧めます。その 3 つと途中の質問を見て、あなたならどう感じるかで答えてください。",
         "3 本の動画は同じ学生です。違うのは、システムの進め方だけです。"],
       howToTitle: "動画の見方",
-      mood: { high: "今日は自分の分野をじっくり深めたい", low: "今日はふだん読まない分野をのぞいてみたい" },
+      moodOf: { high: "今日は自分の分野をじっくり深めたい", low: "今日はふだん読まない分野をのぞいてみたい" },
       remind: function (major, mood) { return "あなた：" + major + "の学生 ／ " + mood; },
       dialog: function (k) { return "対話 " + k; },
       showStudent: "あなたの設定をもう一度見る",
@@ -70,7 +70,7 @@
         "最后系统会推荐 3 个领域。请看这 3 个推荐和中间的提问，按“如果是你会怎么感觉”来作答。",
         "3 段视频是同一位学生，区别只在于系统的进行方式。视频中的对话已翻译成中文。"],
       howToTitle: "怎么看视频",
-      mood: { high: "今天想深入钻研自己的领域", low: "今天想看看平时不读的领域" },
+      moodOf: { high: "今天想深入钻研自己的领域", low: "今天想看看平时不读的领域" },
       remind: function (major, mood) { return "你：" + major + "的学生 ／ " + mood; },
       dialog: function (k) { return "对话 " + k; },
       showStudent: "再看一次你的设定",
@@ -104,7 +104,7 @@
     }
     return x;
   }
-  var R = { id: rid(), lang: "ja", started_at: new Date().toISOString(), version: "2026-12-11a",
+  var R = { id: rid(), lang: "ja", started_at: new Date().toISOString(), version: "2026-12-11b",
     screen: window.screen.width + "x" + window.screen.height, ua: navigator.userAgent, about: {}, students: {}, final: {}, back_count: 0 };
   var lang = "ja", pageIdx = 0, pages = [];
   function t() { return T[lang]; }
@@ -195,7 +195,7 @@
     return function () {
       var L = t(), S = R.students[s.id], V = S.videos[v.label];
       $page.appendChild(el("h2", { text: L.dialog(pos) }));
-      $page.appendChild(el("div", { "class": "remind", text: L.remind(s.major[lang], L.mood[s.value]) }));
+      $page.appendChild(el("div", { "class": "remind", text: L.remind(s.major[lang], L.moodOf[s.value]) }));
       $page.appendChild(studentCard(s, false));
       var vid = el("video", { src: (lang === "zh" ? "videos_zh/" : "videos/") + v.file, controls: "", playsinline: "", preload: "auto" });
       $page.appendChild(vid);
@@ -226,7 +226,7 @@
     return function () {
       var L = t(), S = R.students[s.id];
       $page.appendChild(el("h2", { text: L.compare }));
-      $page.appendChild(el("div", { "class": "remind", text: L.remind(s.major[lang], L.mood[s.value]) }));
+      $page.appendChild(el("div", { "class": "remind", text: L.remind(s.major[lang], L.moodOf[s.value]) }));
       $page.appendChild(studentCard(s, false));
       $page.appendChild(el("p", { "class": "small", text: L.flowLead }));
       var fl = el("div", { "class": "flows" });
