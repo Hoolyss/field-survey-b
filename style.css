@@ -112,3 +112,14 @@ textarea.dump { min-height: 120px; font-size: .75rem; font-family: ui-monospace,
 .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
 .row button.ghost { flex: 1 1 200px; }
 #page > button.primary { margin: 6px 0 4px; }
+
+/* 3 つの対話の流れのまとめ（2026-12-11） */
+.flows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 6px; }
+.flow { background: var(--green-mist); border: 1px solid var(--rule); border-radius: 16px; padding: 12px 14px; font-size: .86rem; line-height: 1.55; }
+.flow-h { font-weight: 700; color: var(--green); font-size: .98rem; margin-bottom: 6px; }
+.flow-t { font-weight: 700; color: var(--ink); margin: 8px 0 4px; }
+.flow ol, .flow ul { margin: 0; padding-left: 1.2em; }
+.flow li { margin: 3px 0; font-size: .84rem; }
+.flow-a { display: block; color: var(--green-2); font-weight: 600; }
+.flow-w { display: block; color: var(--ink-2); font-size: .78rem; }
+@media (max-width: 640px) { .flows { grid-template-columns: 1fr; } }

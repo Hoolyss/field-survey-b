@@ -31,13 +31,13 @@
       remind: function (major, mood) { return "あなた：" + major + "の学生 ／ " + mood; },
       dialog: function (k) { return "対話 " + k; },
       showStudent: "あなたの設定をもう一度見る",
-      wait: function (s) { return "動画を再生してください。" + s + " 秒見ると、評価できるようになります。"; },
+      wait: function (s) { return "動画を再生してください。" + s + " 秒見るか、再生バーを動かして先へ進めると、評価できるようになります。"; },
       howMuch: "どのくらいそう思いますか",
       rows: { fit: "この推薦は、今のあなたの気分や関心に合っている", explore: "この推薦を見たら、もっと探してみたくなる",
         qbetter: "対話の中の質問は、推薦を良くしたと思う", qworth: "対話の中の質問は、かかる手間に見合っていた" },
       scale: ["まったくそう思わない", "あまりそう思わない", "どちらともいえない", "ややそう思う", "とてもそう思う"],
       qn: "質問の数は", qns: ["多すぎる", "ちょうどよい", "少なすぎる"],
-      compare: "3 つの対話を比べて", pick: "あなたなら、どの対話の推薦から 1 つ選びますか",
+      compare: "3 つの対話を比べて", flowLead: "3 つの対話の流れをまとめました。最初の一言までは 3 つとも同じです。違うのは、質問と、最後に勧めた 3 つの分野です。", flowAsk: function (n) { return n ? "質問 " + n + " 回" : "質問なし（すぐに推薦）"; }, flowRec: "推薦した分野", pick: "あなたなら、どの対話の推薦から 1 つ選びますか",
       check: "確認: 今日のあなた（この学生）の気分は", checks: ["自分の分野をじっくり深めたい", "ふだん読まない分野をのぞいてみたい", "分からない"],
       last: "最後に", pref: "あなたが分野さがしのシステムを使うなら、どの進め方がよいですか",
       prefs: ["必要なときだけ質問してから勧める", "必ず決まった質問をいくつかしてから勧める", "質問せずにすぐ勧める", "どれでもよい"],
@@ -74,13 +74,13 @@
       remind: function (major, mood) { return "你：" + major + "的学生 ／ " + mood; },
       dialog: function (k) { return "对话 " + k; },
       showStudent: "再看一次你的设定",
-      wait: function (s) { return "请播放视频。观看 " + s + " 秒后即可作答。"; },
+      wait: function (s) { return "请播放视频。观看 " + s + " 秒，或拖动进度条跳到后面，即可作答。"; },
       howMuch: "你在多大程度上同意",
       rows: { fit: "这些推荐符合你现在的心情和兴趣", explore: "看到这些推荐，你会更想继续探索",
         qbetter: "对话中的提问让推荐变得更好", qworth: "对话中的提问值得为此花费的工夫" },
       scale: ["完全不同意", "不太同意", "说不清", "比较同意", "非常同意"],
       qn: "提问的数量", qns: ["太多", "刚好", "太少"],
-      compare: "比较这 3 段对话", pick: "如果是你，你会从哪段对话的推荐中选一个",
+      compare: "比较这 3 段对话", flowLead: "下面整理了 3 段对话的流程。到第一句话为止，3 段都相同；不同的是提问，以及最后推荐的 3 个领域。", flowAsk: function (n) { return n ? "提问 " + n + " 次" : "没有提问（直接推荐）"; }, flowRec: "推荐的领域", pick: "如果是你，你会从哪段对话的推荐中选一个",
       check: "确认：今天的你（这位学生）的心情是", checks: ["想深入钻研自己的领域", "想看看平时不读的领域", "不知道"],
       last: "最后", pref: "如果你使用这个系统，你更喜欢哪种进行方式",
       prefs: ["只在需要时提问，然后推荐", "先问几个固定的问题，然后推荐", "不提问，直接推荐", "都可以"],
@@ -104,7 +104,7 @@
     }
     return x;
   }
-  var R = { id: rid(), lang: "ja", started_at: new Date().toISOString(), version: "2026-12-09b",
+  var R = { id: rid(), lang: "ja", started_at: new Date().toISOString(), version: "2026-12-11a",
     screen: window.screen.width + "x" + window.screen.height, ua: navigator.userAgent, about: {}, students: {}, final: {}, back_count: 0 };
   var lang = "ja", pageIdx = 0, pages = [];
   function t() { return T[lang]; }
@@ -208,8 +208,10 @@
         last = vid.currentTime;
         if ((V.sec || 0) >= C.MIN_WATCH_SEC) { V.unlocked = true; wait.style.display = "none"; qs.style.display = ""; check(); }
       });
+      var unlock = function () { V.unlocked = true; wait.style.display = "none"; qs.style.display = ""; check(); };
       vid.addEventListener("seeking", function () { last = null; });
-      vid.addEventListener("ended", function () { V.ended = true; });
+      vid.addEventListener("seeked", function () { if (vid.currentTime > 0.5) { V.seeked = true; unlock(); } });   // バーを動かして先へ進めた（2026-12-11）
+      vid.addEventListener("ended", function () { V.ended = true; unlock(); });
       if (!V.unlocked) qs.style.display = "none"; else wait.style.display = "none";
       var rows = ["fit", "explore"].concat(v.q ? ["qbetter", "qworth"] : []);
       rows.forEach(function (r) { qs.appendChild(choice(L.rows[r], L.scale, V, r, check, "scale")); });
@@ -226,6 +228,20 @@
       $page.appendChild(el("h2", { text: L.compare }));
       $page.appendChild(el("div", { "class": "remind", text: L.remind(s.major[lang], L.mood[s.value]) }));
       $page.appendChild(studentCard(s, false));
+      $page.appendChild(el("p", { "class": "small", text: L.flowLead }));
+      var fl = el("div", { "class": "flows" });
+      order.forEach(function (v, i) {
+        var f = v.flow[lang];
+        var box = el("div", { "class": "flow" }, [el("div", { "class": "flow-h", text: L.dialog(i + 1) }),
+          el("div", { "class": "flow-t", text: L.flowAsk(f.asks.length) })]);
+        if (f.asks.length) box.appendChild(el("ol", { "class": "flow-q" }, f.asks.map(function (a) {
+          return el("li", {}, [el("span", { text: a.q }), el("span", { "class": "flow-a", text: "→ " + a.a })]); })));
+        box.appendChild(el("div", { "class": "flow-t", text: L.flowRec }));
+        box.appendChild(el("ul", { "class": "flow-r" }, f.recs.map(function (r) {
+          return el("li", {}, [el("span", { text: r.name }), el("span", { "class": "flow-w", text: r.where })]); })));
+        fl.appendChild(box);
+      });
+      $page.appendChild(fl);
       var labels = order.map(function (v, i) { return L.dialog(i + 1); });
       $page.appendChild(choice(L.pick, labels, S, "pick_pos", function () { S.pick = order[S.pick_pos - 1].label; check(); }));
       $page.appendChild(choice(L.check, L.checks, S, "check", check));
